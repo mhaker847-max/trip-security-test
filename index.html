@@ -1,32 +1,52 @@
 <!doctype html>
-<html lang="en">
+<html>
 <head>
   <meta charset="utf-8">
-  <title>Trip Security Test</title>
+  <title>Trip opener test</title>
 </head>
 <body>
-  <h2>Cross-origin opener test</h2>
+  <h2>Trip.com opener test</h2>
   <button id="open">Open Trip.com</button>
+  <button id="check">Check reference</button>
   <pre id="result">Waiting...</pre>
 
   <script>
     let tripWindow;
+    const result = document.getElementById("result");
 
     document.getElementById("open").onclick = () => {
       tripWindow = window.open("https://www.trip.com/", "_blank");
-
-      document.getElementById("result").textContent =
-        tripWindow
-          ? "Window reference created."
-          : "Popup blocked. Allow popups and retry.";
+      result.textContent = tripWindow
+        ? "Window reference created."
+        : "Popup blocked.";
     };
 
-    document.addEventListener("visibilitychange", () => {
-      if (!tripWindow) return;
+    document.getElementById("check").onclick = () => {
+      if (!tripWindow) {
+        result.textContent = "No window reference.";
+        return;
+      }
 
-      document.getElementById("result").textContent +=
-        "\nWindow reference: " +
-        (tripWindow.closed ? "closed or severed" : "still reports open");
+      result.textContent =
+        "closed property: " + tripWindow.closed;
+
+      try {
+        tripWindow.postMessage(
+          { type: "BENIGN_CONNECTIVITY_TEST" },
+          "https://www.trip.com"
+        );
+        result.textContent +=
+          "\npostMessage call completed without a local exception.";
+      } catch (error) {
+        result.textContent +=
+          "\npostMessage error: " + error.name;
+      }
+    };
+
+    window.addEventListener("message", event => {
+      result.textContent +=
+        "\nMessage received by GitHub page from: " +
+        event.origin;
     });
   </script>
 </body>
