@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Trip Security Test</title>
+</head>
+<body>
+  <h2>Cross-origin opener test</h2>
+  <button id="open">Open Trip.com</button>
+  <pre id="result">Waiting...</pre>
+
+  <script>
+    let tripWindow;
+
+    document.getElementById("open").onclick = () => {
+      tripWindow = window.open("https://www.trip.com/", "_blank");
+
+      document.getElementById("result").textContent =
+        tripWindow
+          ? "Window reference created."
+          : "Popup blocked. Allow popups and retry.";
+    };
+
+    document.addEventListener("visibilitychange", () => {
+      if (!tripWindow) return;
+
+      document.getElementById("result").textContent +=
+        "\nWindow reference: " +
+        (tripWindow.closed ? "closed or severed" : "still reports open");
+    });
+  </script>
+</body>
+</html>
